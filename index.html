@@ -1,0 +1,294 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>英语知识树 · 180天</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#203b34;font:16px/1.65 system-ui,sans-serif}header{background:#123f36;color:white;padding:28px 5%}h1,h2,h3,p{margin:0 0 12px}main{max-width:1250px;margin:auto;padding:24px;display:grid;grid-template-columns:290px 1fr;gap:24px}aside,article,section{background:white;border-radius:16px;padding:20px;margin-bottom:16px}aside{align-self:start;position:sticky;top:12px}button,select,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:8px 12px;background:#e5f1eb;color:#174d3e}button:hover,button.active{background:#19775c;color:white}.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:55vh;overflow:auto}.done{background:#b9e5cb}.bar{height:9px;background:#dce9e2;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#36b981}small{color:#648078}.tag{color:#19775c;font-weight:bold}section{border:1px solid #e0ebe5}article{padding:0;background:none}textarea{width:100%;min-height:80px;border:1px solid #cbded5;border-radius:8px;padding:10px}details{background:#f0f7f3;padding:10px;border-radius:8px;margin:8px 0}summary{cursor:pointer}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #e0ebe5} .nav{display:flex;gap:8px;flex-wrap:wrap} @media(max-width:760px){main{display:block;padding:12px}aside{position:static}.days{max-height:180px;grid-template-columns:repeat(10,1fr)}.days button{padding:5px;font-size:12px}}</style><header><small style="color:#b9e5cb">ENGLISH TREE / PERSONAL LEARNING STUDIO</small><h1>英语知识树 · 180天成长计划</h1><p>从句子骨架到海外 CRM 项目沟通 · 每天60分钟</p><div id="stats"></div><div class="bar"><i id="progress"></i></div></header><main><aside><h3>学习日历</h3><select id="phase" onchange="calendar()"></select><p><button onclick="resume()">继续未完成课程</button></p><div class="days" id="days"></div><p><small>绿色标记为已完成。进度与笔记保存在当前浏览器。</small></p><button onclick="backup()">导出学习记录</button> <label><small>导入记录</small><input type="file" accept=".json" onchange="restore(event)" style="width:100%"></label></aside><article id="lesson"></article></main><script>
+const phases=['基础语音与句型','核心动词与基本句型','时态与核心动词','疑问、否定与语态','从句与句子扩展','观点、需求与计划','请求、建议与确认','原因、条件与方案','进度、比较与总结','商务沟通','CRM实施实战','综合应用与雅思'];
+const verbs=`be|是|be ready|We are ready.
+have|拥有|have a meeting|We have a meeting today.
+do|做|do research|We do research before the meeting.
+make|制作|make a decision|We need to make a decision.
+get|获得|get approval|We need to get approval.
+take|采取|take action|We should take action.
+give|提供|give feedback|Please give us feedback.
+go|去|go through|Let's go through the plan.
+come|来|come up with|We came up with a solution.
+put|放置|put forward|She put forward a proposal.
+think|认为|think about|Think about the impact.
+know|知道|know how to|I know how to use it.
+understand|理解|understand the requirements|We understand the requirements.
+believe|相信|believe in|I believe in our team.
+mean|意味着|mean that|Does this mean that we are late?
+remember|记得|remember to|Remember to save the file.
+forget|忘记|forget to|Don't forget to reply.
+find|发现|find out|We need to find out why.
+consider|考虑|consider doing|Consider changing the plan.
+expect|预计|expect to|We expect to finish soon.
+want|想要|want to|I want to learn more.
+need|需要|need to|We need to test it.
+try|尝试|try to|Try to explain it clearly.
+use|使用|use the system|They use the system daily.
+work|工作|work on|We are working on the design.
+help|帮助|help someone do|Can you help me check it?
+keep|保持|keep doing|Keep practicing every day.
+let|让|let me know|Please let me know.
+start|开始|start doing|We started testing yesterday.
+stop|停止|stop doing|Stop using the old version.
+say|说|say that|She said that it was ready.
+tell|告诉|tell someone about|Tell me about your project.
+ask|询问|ask for|We asked for support.
+talk|交谈|talk about|Let's talk about the issue.
+speak|说话|speak to|I spoke to the client.
+explain|解释|explain how|Please explain how it works.
+show|展示|show someone how|I'll show you how to do it.
+discuss|讨论|discuss the issue|We discussed the issue.
+agree|同意|agree with|I agree with you.
+suggest|建议|suggest doing|I suggest testing it first.
+plan|计划|plan to|We plan to launch next week.
+decide|决定|decide to|We decided to wait.
+change|改变|change the process|We changed the process.
+improve|改善|improve efficiency|This will improve efficiency.
+provide|提供|provide support|We provide technical support.
+support|支持|support the project|They support the project.
+manage|管理|manage risks|We manage risks carefully.
+develop|开发|develop a solution|We developed a solution.
+complete|完成|complete the task|We completed the task.
+confirm|确认|confirm the schedule|Please confirm the schedule.`.split('\n').map(x=>x.split('|'));
+const grammar=`主谓结构|主语+不及物动词|The system works.|系统正常运行。
+主谓宾|主语+动词+宾语|We need support.|我们需要支持。
+主系表|主语+系动词+表语|The system is ready.|系统已准备好。
+双宾语|动词+人+物|She gave me a report.|她给了我一份报告。
+宾语补足语|动词+宾语+补语|We made the process easier.|我们让流程更简单。
+冠词|首次提及用 a/an，特指用 the|I found a bug in the system.|我在系统中发现了一个缺陷。
+名词复数|可数名词复数通常加 s|We have three tasks.|我们有三项任务。
+不可数名词|information 不直接加 s|We need more information.|我们需要更多信息。
+主谓一致|第三人称单数一般现在时加 s|She manages the project.|她管理项目。
+一般现在时|习惯与事实|We meet every Monday.|我们每周一开会。
+一般过去时|过去已结束的动作|We finished yesterday.|我们昨天完成了。
+一般将来时|will + 动词原形|We will test tomorrow.|我们明天测试。
+现在进行时|be + doing|We are testing the system.|我们正在测试系统。
+现在完成时|have/has + 过去分词|We have finished the design.|我们已完成设计。
+过去进行时|was/were + doing|We were testing at noon.|中午我们正在测试。
+过去完成时|had + 过去分词|We had finished before noon.|我们中午前已完成。
+一般疑问句|助动词提前|Do you need help?|你需要帮助吗？
+特殊疑问句|疑问词+助动词+主语|When will we launch?|我们什么时候上线？
+否定句|助动词+not|We do not need it.|我们不需要它。
+祈使句|动词原形开头|Please check the data.|请检查数据。
+There be|表示存在|There is a problem.|有一个问题。
+can/could|能力或请求|Could you help me?|你能帮我吗？
+should/must|建议或义务|We should test it.|我们应该测试。
+may/might|可能性|It might take longer.|可能需要更长时间。
+被动语态|be+过去分词|The report was approved.|报告已获批准。
+比较级|比较对象用 than|This is easier than before.|这比以前简单。
+介词|时间地点关系|We meet at nine on Monday.|我们周一九点开会。
+原因从句|because + 完整句|We waited because it was late.|因为太晚，我们等了。
+条件从句|if + 完整句|If it works, we will launch.|如果正常，我们就上线。
+目的|to + 动词原形|We met to discuss the plan.|我们开会讨论计划。
+时间从句|when/before/after|Call me when you arrive.|到达时给我打电话。
+让步|although + 完整句|Although it is hard, we can do it.|虽然困难，我们能做到。
+定语从句|that/which/who 修饰名词|This is the tool that we use.|这是我们使用的工具。
+宾语从句|that/whether 引导信息|I think that it works.|我认为它有效。
+动名词|介词或部分动词后用 doing|We considered changing the plan.|我们考虑修改计划。
+分词|分词修饰名词|The data collected yesterday is useful.|昨天收集的数据有用。
+逻辑连接|however 表示转折|It is useful. However, it is expensive.|它有用，但很贵。
+假设|If I were...|If I were you, I would wait.|如果我是你，我会等。`.split('\n').map(x=>x.split('|'));
+const frames=`I think that|我认为|the plan is realistic
+I believe that|我相信|we can finish on time
+In my opinion,|在我看来|the design is clear
+From my perspective,|从我的角度|we need more time
+As far as I know,|据我所知|the system is ready
+It seems that|似乎|we have a problem
+I feel that|我感觉|we are making progress
+I would say that|我认为|this is useful
+What I mean is that|我的意思是|we need a clear plan
+The way I see it,|在我看来|we should wait
+We need to|我们需要|confirm the scope
+We have to|我们必须|finish the task
+We should|我们应该|review the design
+We must|我们必须|protect the data
+It is necessary to|有必要|check the results
+It is important to|很重要|listen carefully
+We are required to|我们被要求|submit a report
+All we need to do is|我们只需|check the file
+What we need is|我们需要的是|more information
+There is no need to|没必要|change the plan
+I want to|我想|learn more
+I would like to|我想|discuss the issue
+I hope to|我希望|improve my English
+I prefer to|我更愿意|meet online
+I would rather|我宁愿|wait until Monday
+I'm willing to|我愿意|help the team
+I'm interested in|我感兴趣|learning about your business
+I'm looking forward to|我期待|meeting you
+I intend to|我打算|finish today
+I wish I could|我希望能|join the meeting
+I can|我能|explain the process
+I'm able to|我能够|solve the problem
+I'm capable of|我有能力|managing the project
+I know how to|我知道如何|use the system
+I find it easy to|我觉得容易|follow the instructions
+I find it difficult to|我觉得困难|understand fast speech
+I'm familiar with|我熟悉|the sales process
+I'm good at|我擅长|solving problems
+I'm responsible for|我负责|project delivery
+I have experience in|我有经验|CRM implementation
+We are planning to|我们计划|launch next month
+We are going to|我们打算|test the system
+We will|我们将|send the report
+We expect to|我们预计|finish soon
+We aim to|我们力求|reduce costs
+We are scheduled to|我们按计划|meet tomorrow
+Our goal is to|我们的目标|improve efficiency
+The next step is to|下一步|confirm the requirements
+We are working on|我们正在处理|the interface
+We are preparing to|我们正在准备|launch the system
+I suggest that|我建议|we test it first
+I recommend|我建议|reviewing the plan
+Why don't we|不如我们|meet tomorrow
+How about|不如|testing it today
+It might be better to|也许更好|wait a day
+We could|我们可以|use another approach
+One option is to|一个选择是|reduce the scope
+Let's|让我们|review the results
+Have you considered|你考虑过|changing the process
+It would be helpful to|有帮助|share the report
+Could you please|能否请你|send the file
+Would you mind|你介意|checking the data
+Can you help me|能帮我|understand this
+May I|我可以|ask a question
+Could I|我能否|see the report
+Please make sure|请确保|the data is correct
+I'd appreciate it if|如果…我会感激|you could reply today
+Would it be possible to|是否可以|move the meeting
+Please let me know|请告诉我|when you are free
+Feel free to|请随意|ask questions
+I'd like to know|我想知道|how it works
+Could you explain|能解释|why this happened
+What do you mean by|你的意思是什么|this requirement
+How do we|我们如何|handle this issue
+What if|如果…怎么办|the test fails
+Do you know whether|你知道是否|it is ready
+Can you tell me|能告诉我|where the file is
+What is the best way to|最佳方式是什么|solve this problem
+How long will it take to|需要多久|finish the task
+What are the benefits of|有什么好处|using this tool
+I'd like to confirm|我想确认|the delivery date
+Just to clarify,|澄清一下|we need two approvals
+Do I understand correctly that|我理解得对吗|the scope has changed
+Can we agree on|能否达成一致|the timeline
+Let me check|让我确认|whether it is ready
+Are you saying that|你是说|we need more time
+Does that mean|这是否意味着|we must wait
+Please confirm whether|请确认是否|the data is correct
+To be clear,|明确一下|this is not included
+Let me repeat|让我重复|what we agreed on
+I agree with|我同意|your suggestion
+That makes sense because|这有道理因为|it saves time
+I see your point, but|我理解但|we need more evidence
+I'm afraid|恐怕|I disagree
+I agree that|我同意|we need a change
+That's a good point about|这是个好观点|data quality
+I have a different view on|我有不同看法|the timeline
+I'm not convinced that|我不确信|this will work
+We are on the same page about|我们一致认为|the scope
+I can accept|我可以接受|that proposal
+The reason is that|原因是|we lack resources
+This is because|这是因为|the data is incomplete
+Due to|由于|a technical issue, we must wait
+Because of|由于|the delay, we changed the plan
+One reason is that|一个原因是|the process is complex
+This may be caused by|可能由…导致|a configuration error
+The main reason for|主要原因|the delay is a missing approval
+Since|由于|we are ready, we can start
+Given that|鉴于|time is limited, we should focus
+That's why|这就是为什么|we need support
+If|如果|it works, we will launch
+Unless|除非|we get approval, we cannot start
+As long as|只要|the data is correct, we can proceed
+Provided that|前提是|we have approval, we can launch
+In case|以防|the system fails, keep a backup
+Even if|即使|it rains, we will meet
+Whether or not|无论是否|it works, we must test it
+It depends on|取决于|the available resources
+Only if|只有…才|we agree can we proceed
+Otherwise,|否则|we may miss the deadline
+In order to|为了|save time, we use a template
+To ensure that|为确保|it works, we test it
+Our purpose is to|我们的目的是|improve service
+This is designed to|旨在|reduce errors
+The aim is to|目标是|simplify the process
+So that|为了|everyone can join, we will meet online
+For the purpose of|为了|training, we use sample data
+With the aim of|旨在|reducing costs, we reviewed the process
+This helps us|这帮助我们|track progress
+This allows us to|这使我们能够|share information
+As a result,|结果|we finished early
+Therefore,|因此|we need to act now
+Consequently,|因此|the launch was delayed
+This leads to|这导致|higher costs
+This results in|这导致|better service
+This means that|这意味着|we need more time
+For this reason,|因此|we changed the plan
+So far,|到目前为止|the results are positive
+This has helped us|这已帮助我们|reduce errors
+The outcome is that|结果是|the system works
+The main issue is|主要问题是|data quality
+The problem is that|问题是|we lack time
+We are facing|我们面临|a technical issue
+There is a risk that|存在风险|we may miss the deadline
+We have difficulty|我们难以|getting approval
+One challenge is|一个挑战是|training new users
+We need to address|我们需要处理|this problem
+I'm concerned about|我担心|the timeline
+It is unclear whether|尚不清楚是否|the system is ready
+The impact on|对…的影响|the project is significant
+One possible solution is to|一个方案是|change the process
+We can solve this by|可以通过…解决|adding a validation rule
+The best approach is to|最佳方式是|test it first
+An alternative is to|替代方案是|use a manual process
+To address this issue,|为解决问题|we need more data
+We propose|我们提议|using a standard template
+We can avoid this by|可以通过…避免|checking the inputs
+A practical way to|一种实用方式|reduce risk is to test early
+We should focus on|我们应该专注|the core requirements
+Let's start by|先从…开始|reviewing the data
+Compared with|与…相比|the old system, this is faster
+This is more|这更|efficient than before
+This is less|这较不|expensive than the alternative
+The main difference is that|主要区别是|this is automated
+Both options|两个方案都|have advantages
+Unlike|不同于|the old tool, this works offline
+In contrast,|相比之下|the new process is simple
+On the other hand,|另一方面|it costs more
+This is similar to|这类似于|our previous project
+The advantage of|…的优势|this approach is flexibility
+I'm not sure whether|我不确定是否|it will work
+It is possible that|有可能|we need more time
+We may need to|我们可能需要|change the plan
+It is likely that|很可能|the client will agree
+There is a chance that|有可能|the meeting will change
+I doubt that|我怀疑|it is ready
+We cannot rule out|不能排除|a technical issue
+It remains to be seen whether|尚待观察是否|the solution works
+We need to find out|我们需要弄清|what happened
+I cannot confirm|我无法确认|the date yet
+So far, we have|截至目前我们已|completed the design
+We are currently|我们目前正在|testing the system
+We have already|我们已经|sent the report
+We haven't yet|我们尚未|received approval
+We are on track to|我们按计划|finish on time
+We are behind schedule because|我们落后因为|testing took longer
+We have made progress on|我们已取得进展|the integration
+The current status is that|当前状态是|testing is complete
+We still need to|我们仍需|train the users
+By next week, we expect to|预计下周前|finish testing
+To sum up,|总结一下|we need a clear plan
+In summary,|总之|the project is on track
+Overall,|总体而言|the results are good
+In conclusion,|结论是|we should proceed
+The key takeaway is that|关键结论是|quality matters
+Based on our discussion,|根据讨论|we will update the plan
+We have agreed to|我们已同意|launch next month
+To recap,|回顾一下|we have three tasks
+The final decision is to|最终决定是|proceed with testing
+Let's wrap up by|最后让我们|confirming the next steps`.split('\n').map(x=>x.split('|'));
+const vocab=`scope|范围|project scope;deadline|截止日期|meet the deadline;requirement|需求|business requirement;approval|审批|get approval;schedule|排期|project schedule;resource|资源|allocate resources;budget|预算|within budget;risk|风险|reduce risk;issue|问题|resolve an issue;solution|方案|propose a solution;customer|客户|customer needs;contact|联系人|contact details;opportunity|商机|sales opportunity;quotation|报价|prepare a quotation;contract|合同|sign a contract;order|订单|place an order;invoice|发票|issue an invoice;payment|付款|receive payment;delivery|交付|on-time delivery;feedback|反馈|collect feedback;process|流程|business process;workflow|工作流|automate a workflow;data|数据|validate data;interface|接口|system interface;integration|集成|system integration;configuration|配置|system configuration;permission|权限|grant permission;role|角色|user role;field|字段|required field;record|记录|create a record;report|报告|generate a report;dashboard|仪表盘|sales dashboard;test|测试|run a test;defect|缺陷|fix a defect;training|培训|user training;launch|上线|system launch;acceptance|验收|user acceptance;milestone|里程碑|reach a milestone;stakeholder|干系人|key stakeholder;efficiency|效率|improve efficiency;quality|质量|ensure quality;impact|影响|assess the impact;priority|优先级|high priority;change|变更|manage change;decision|决定|make a decision;progress|进展|make progress;meeting|会议|hold a meeting;agenda|议程|meeting agenda;action|行动|take action;follow-up|跟进|follow-up meeting;experience|经验|gain experience;environment|环境|protect the environment;education|教育|higher education;technology|技术|modern technology;health|健康|public health;community|社区|local community;transport|交通|public transport;research|研究|conduct research;benefit|益处|long-term benefit;challenge|挑战|face a challenge;evidence|证据|provide evidence;trend|趋势|market trend;increase|增加|increase sales;decrease|减少|decrease costs;compare|比较|compare options;reason|原因|main reason;result|结果|positive result;example|例子|give an example;opinion|观点|express an opinion;support|支持|provide support;availability|可用性|check availability;accuracy|准确性|data accuracy;security|安全|data security;access|访问|grant access;account|账户|user account`.split(';').map(x=>x.split('|'));
+const sounds=['/iː/ 与 /ɪ/： sheep / ship','/æ/ 与 /e/： bad / bed','/ʌ/ 与 /ɑː/： cut / cart','/uː/ 与 /ʊ/： fool / full','/θ/ 与 /s/： think / sink','/ð/ 与 /d/： then / den','/l/ 与 /r/： light / right','/v/ 与 /w/： vest / west','词尾辅音： worked / works','单词重音： REcord / reCORD','句子重音： WE need SUPPORT','连读： check it / pick up','弱读： to / of / can','语调： Are you ready? / I am ready.','意群： After the meeting / we will review the plan.'];
+const scenarios=['自我介绍','客户拜访','公司介绍','产品介绍','需求调研','需求确认','业务流程','方案汇报','系统架构','功能演示','项目启动','进度汇报','风险沟通','问题分析','变更管理','UAT测试','用户培训','商务邮件','项目验收','雅思：教育','雅思：科技','雅思：环境','雅思：工作','雅思：健康','雅思：交通'];
+let state={};try{state=JSON.parse(localStorage.getItem('englishTree180')||'{}')}catch(e){}let day=1;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem('englishTree180',JSON.stringify(state))}catch(e){alert('浏览器无法保存，请导出记录。')}}function speak(t){if(!('speechSynthesis'in window)){alert('浏览器不支持朗读');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function audio(s){return `<button data-s="${esc(s)}" onclick="speak(this.dataset.s)">▶ 朗读</button>`}function en(s){return `<strong>${esc(s)}</strong> ${audio(s)}`}function frame(f){return f[0]+' '+f[2]+'.'}function calendar(){let p=+$('phase').value;let n=Object.values(state).filter(x=>x.done).length;$('stats').textContent=`已完成 ${n} / 180 天 · ${Math.round(n/180*100)}%`;$('progress').style.width=n/180*100+'%';$('days').innerHTML=Array.from({length:15},(_,i)=>p*15+i+1).map(d=>`<button class="${state[d]?.done?'done':''} ${d===day?'active':''}" onclick="openDay(${d})">${d}</button>`).join('')}function openDay(d){day=Math.max(1,Math.min(180,d));$('phase').value=Math.floor((day-1)/15);calendar();render();window.scrollTo(0,0)}function resume(){openDay(Array.from({length:180},(_,i)=>i+1).find(d=>!state[d]?.done)||180)}function render(){let i=day-1,p=Math.floor(i/15),v=verbs[i%50],g=grammar[i%grammar.length],fs=Array.from({length:day>=76&&day<=135? (day%3===0?4:3):2},(_,j)=>frames[((day>=76&&day<=135?Math.floor((day-76)*200/60):i*2)+j)%frames.length]),words=Array.from({length:5},(_,j)=>vocab[(i*3+j)%vocab.length]),s=state[day]||{},scenario=scenarios[i%scenarios.length];let review=[1,3,7,14,30].map(x=>day-x).filter(x=>x>0);$('lesson').innerHTML=`<section><div class="tag">阶段 ${p+1} / 12 · ${phases[p]}</div><h1>Day ${day} · ${day>135?scenario:g[0]}</h1><p>今日重点：${v[0]} · ${g[0]} · ${fs[0][1]}</p><div class="nav"><button onclick="openDay(day-1)">← 上一天</button><button onclick="openDay(day+1)">下一天 →</button></div></section><section><h2>01 树根 · 语音 10分钟</h2><p>${sounds[i%15]}</p><p>${en(v[3])}</p><p>先听3遍，再慢速跟读5遍，最后不看文字复述并录音自查。</p></section><section><h2>02 树干 · 语法与动词 10分钟</h2><h3>${g[0]}</h3><p>${g[1]}</p><p>${en(g[2])}<br>${g[3]}</p><h3>${v[0]} — ${v[1]} ${audio(v[0])}</h3><p>搭配：${en(v[2])}</p><p>${en(v[3])}</p><p>练习：用今天的动词造3个句子，再尝试变成否定句和疑问句；如结构不适用，改用同义表达。</p></section><section><h2>03 树枝 · 表达框架 15分钟</h2>${fs.map(f=>`<h3>${esc(f[0])} … <small>${f[1]}</small></h3><p>${en(frame(f))}</p><p>替换后半句，分别表达自己的工作、生活和学习内容。</p>`).join('')}<details><summary>句子扩展示范</summary>${en('We need support.')}<br>${en('We need support from the product team this week.')}<br>${en('We need support from the product team this week because the schedule is tight.')}</details></section><section><h2>04 树叶 · 词汇与搭配 10分钟</h2><table>${words.map(w=>`<tr><td>${en(w[0])}</td><td>${w[1]}</td><td>${en(w[2])}</td></tr>`).join('')}</table><p>遮住英文回忆搭配，并选3个词造句。</p></section><section><h2>05 果实 · 实战输出 10分钟</h2><p>场景：${scenario}。用今天的表达框架和至少3个词汇，进行60秒英文陈述：说明背景、提出观点、解释原因、给出下一步。</p><p>中译英：${g[3]}</p><details><summary>查看参考答案</summary>${en(g[2])}</details><p>补全表达：${esc(fs[0][0])} ______.</p><details><summary>查看示范</summary>${en(frame(fs[0]))}</details><textarea id="notes" placeholder="写下你的英文表达、错句或学习笔记" oninput="update('notes',this.value)">${esc(s.notes||'')}</textarea></section><section><h2>06 间隔复习与打卡 5分钟</h2><p>${review.length?'复习以下课程：':'今天是第一天，无历史复习任务。'}</p><div class="nav">${review.map(d=>`<button onclick="openDay(${d})">Day ${d}</button>`).join('')}</div><p>掌握等级：<select onchange="update('level',this.value)">${['L0 未开始','L1 认识','L2 理解','L3 模仿','L4 独立运用','L5 自然表达'].map((x,j)=>`<option value="${j}" ${String(s.level||0)===String(j)?'selected':''}>${x}</option>`).join('')}</select></p><label><input type="checkbox" ${s.done?'checked':''} onchange="update('done',this.checked)"> 今日学习完成</label></section>`}function update(k,v){state[day]={...state[day],[k]:v};save();calendar()}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='english-tree-progress.json';a.click();URL.revokeObjectURL(a.href)}function restore(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{let x=JSON.parse(t);if(!x||typeof x!=='object'||Array.isArray(x))throw Error();state=x;save();render();calendar()}).catch(()=>alert('记录格式不正确'))}$('phase').innerHTML=phases.map((x,i)=>`<option value="${i}">${i+1}. ${x}</option>`).join('');resume();</script></html>
