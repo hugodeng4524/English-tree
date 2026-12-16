@@ -6,9 +6,10 @@
  *   - 页面可主动发消息批量缓存当前页音频
  * 版本升级：修改 VERSION 即可让新 SW 安装并清理旧缓存。
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = 'english-tree-shell-' + VERSION;
 const AUDIO_CACHE = 'english-tree-audio';
+const DATA_CACHE = 'english-tree-data-' + VERSION;
 const SCOPE = self.registration.scope;
 const URL_INDEX = new URL('./index.html', SCOPE).toString();
 const URL_MANIFEST = new URL('./manifest.webmanifest', SCOPE).toString();
@@ -33,7 +34,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((k) => k.startsWith('english-tree-shell-') && k !== SHELL_CACHE)
+        .filter((k) => (k.startsWith('english-tree-shell-') || k.startsWith('english-tree-data-')) && k !== SHELL_CACHE && k !== DATA_CACHE)
         .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -49,6 +50,22 @@ self.addEventListener('fetch', (e) => {
   if (/\/audio\/[^/]+\.mp3$/i.test(url.pathname)) {
     e.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res && res.ok) {
+          try { await cache.put(req, res.clone()); } catch (err) {}
+        }
+        return res;
+      })
+    );
+    return;
+  }
+
+  // 词库数据 data/*.js：cache-first 按需缓存，访问过的天/音频映射离线可用
+  if (/\/data\/(days\/day_\d+\.js|audio\.js)$/i.test(url.pathname)) {
+    e.respondWith(
+      caches.open(DATA_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
         if (hit) return hit;
         const res = await fetch(req);
