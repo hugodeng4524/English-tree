@@ -6,11 +6,18 @@
  *   - 页面可主动发消息批量缓存当前页音频
  * 版本升级：修改 VERSION 即可让新 SW 安装并清理旧缓存。
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = 'english-tree-shell-' + VERSION;
 const AUDIO_CACHE = 'english-tree-audio';
 const DATA_CACHE = 'english-tree-data-' + VERSION;
 const SCOPE = self.registration.scope;
+
+const CDN_HOSTS=['cdn.jsdelivr.net','gcore.jsdelivr.net'];
+function allowedOrigin(origin){
+  if(origin===self.location.origin) return true;
+  try{var h=new URL(origin).hostname;return CDN_HOSTS.some(c=>h===c||h.endsWith('.'+c));}catch(e){return false;}
+}
+
 const URL_INDEX = new URL('./index.html', SCOPE).toString();
 const URL_MANIFEST = new URL('./manifest.webmanifest', SCOPE).toString();
 const SHELL_URLS = [
@@ -44,7 +51,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (!allowedOrigin(url.origin)) return;
 
   // 音频：cache-first 按需缓存
   if (/\/audio\/[^/]+\.mp3$/i.test(url.pathname)) {
@@ -115,7 +122,8 @@ self.addEventListener('message', (e) => {
     let done = 0;
     for (const u of urls) {
       try {
-        const abs = new URL(u, SCOPE).toString();
+        var rel=String(u).replace(/^\.\//,'');
+        var abs=(/^(audio|data)\//.test(rel))?(CDN_HOSTS.length?('https://'+CDN_HOSTS[0]+'/gh/hugodeng4524/English-tree@main/'+rel):new URL(rel,SCOPE).toString()):new URL(u,SCOPE).toString();
         if (!(await cache.match(abs))) {
           const res = await fetch(abs);
           if (res && res.ok) await cache.put(abs, res.clone());
