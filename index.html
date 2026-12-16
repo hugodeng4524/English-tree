@@ -323,7 +323,7 @@ const days=[];for(let i=0;i<groups.length;){let a=groups[i++];if(i<groups.length
 let AUDIO_MAP={};const dayCache={},fullById={},dayPending={};let audioPending=null;
 
 /* === CDN 资源解析（jsDelivr 优先，同源回退） === */
-var __CDN_HOSTS=['https://cdn.jsdelivr.net/gh/hugodeng4524/English-tree@main/','https://gcore.jsdelivr.net/gh/hugodeng4524/English-tree@main/'];
+var __CDN_HOSTS=['https://gcore.jsdelivr.net/gh/hugodeng4524/English-tree@main/','https://cdn.jsdelivr.net/gh/hugodeng4524/English-tree@main/'];
 var __CDN_ON=true;
 function __cdnURL(rel){return __CDN_HOSTS[0]+rel;}
 function __asset(rel){return __CDN_ON?__cdnURL(rel):rel;}
